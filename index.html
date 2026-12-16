@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Image Detector</title>
+<style>
+  :root { --bg:#eef1f4; --card:#fff; --ink:#17212b; --muted:#566573; --line:#c5ced6; --accent:#1f5fbf; --err:#a8261b; color-scheme:light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121920; --card:#1b252f; --ink:#e8edf2; --muted:#a3b1be; --line:#3a4957; --accent:#7fb0ff; --err:#ff9a90; }
+  }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:34rem; margin:0 auto; padding:2rem 1rem; }
+  section, form { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1.25rem; margin-bottom:1rem; }
+  input { display:block; width:100%; margin:.5rem 0 1rem; }
+  button { background:var(--accent); color:var(--card); border:0; border-radius:6px; padding:.65rem 1.2rem; font:inherit; cursor:pointer; }
+  img { display:block; max-width:100%; max-height:20rem; margin:0 auto 1rem; }
+  meter { width:100%; height:1.2rem; }
+  .error { color:var(--err); }
+  .muted { color:var(--muted); font-size:.9rem; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AI Image Detector</h1>
+  <p>Upload an image to see whether the model labels it FAKE (AI-generated) or REAL.</p>
+
+  <form action="/predict" method="post" enctype="multipart/form-data">
+    <label for="image">Image (JPG, PNG or WEBP, up to 10 MB)</label>
+    <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp" required>
+    <button type="submit">Check image</button>
+  </form>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  {% if label %}
+  <section>
+    <img src="{{ preview }}" alt="Uploaded image">
+    <h2>Prediction: {{ label }} ({{ "%.2f"|format(confidence * 100) }}%)</h2>
+    {% for name, p in scores.items() %}
+      <div>{{ name }}: {{ "%.4f"|format(p) }}<meter min="0" max="1" value="{{ p }}"></meter></div>
+    {% endfor %}
+    <p class="muted">{{ filename }}. Predicted in {{ "%.0f"|format(elapsed) }} ms on CPU.</p>
+  </section>
+  {% endif %}
+
+  <p class="muted">This is an experimental classifier. Its result is not proof that an image is authentic or AI-generated, and the score is not a guaranteed probability of being correct.</p>
+</main>
+</body>
+</html>
